@@ -105,44 +105,14 @@ public class Drawcard : MonoBehaviour
     
     /// <summary>
     /// Updates the button state based on deck and hand status
+    /// NOTE: This method is disabled to prevent conflicts with GameSystem
+    /// GameSystem handles all button state management including poison effects
     /// </summary>
     public void UpdateButtonState()
     {
-        if (drawCardButton != null)
-        {
-            bool canDraw = CanDrawCard();
-            drawCardButton.interactable = canDraw;
-            
-            // Debug information
-            Debug.Log($"UpdateButtonState - CardDeck: {(cardDeck != null ? "Found" : "Missing")}, " +
-                     $"HandCard: {(handCard != null ? "Found" : "Missing")}, " +
-                     $"CanDraw: {canDraw}, " +
-                     $"DeckEmpty: {(cardDeck != null ? cardDeck.IsEmpty.ToString() : "N/A")}, " +
-                     $"HandFull: {(handCard != null ? handCard.IsHandFull.ToString() : "N/A")}");
-            
-            // Update button text to show status
-            Text buttonText = drawCardButton.GetComponentInChildren<Text>();
-            if (buttonText != null)
-            {
-                if (cardDeck != null && cardDeck.IsEmpty)
-                {
-                    buttonText.text = "Deck Empty";
-                }
-                else if (handCard != null && handCard.IsHandFull)
-                {
-                    buttonText.text = "Hand Full";
-                }
-                else
-                {
-                    string remainingText = cardDeck != null ? $" ({cardDeck.RemainingCards})" : "";
-                    buttonText.text = $"{drawButtonText}{remainingText}";
-                }
-            }
-        }
-        else
-        {
-            Debug.LogError("Draw card button is null in UpdateButtonState!");
-        }
+        Debug.Log("Draw card.cs UpdateButtonState disabled - GameSystem handles this");
+        // This method is disabled to prevent conflicts with GameSystem
+        // GameSystem.cs handles all button state management including poison effects
     }
     
     /// <summary>

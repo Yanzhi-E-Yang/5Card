@@ -255,7 +255,7 @@ public class GameSystem : MonoBehaviour
         OnPhaseChanged?.Invoke(currentPhase);
         UpdateGameStateDisplay();
         
-        Debug.Log("Click the Draw Card button to draw a card. Enemy will draw after you.");
+        Debug.Log("Player draw phase - click button to draw or skip if poisoned. Enemy will draw after you.");
         
         // Enable draw card button and wait for player input
         EnableDrawCardButton();
@@ -269,14 +269,6 @@ public class GameSystem : MonoBehaviour
     /// </summary>
     private void DrawCardForPlayer()
     {
-        // Check if player should skip drawing due to poison effect
-        if (playerSkipNextDraw)
-        {
-            Debug.Log("Player skips drawing due to poison effect!");
-            playerSkipNextDraw = false; // Reset the effect
-            return;
-        }
-        
         if (cardDeck.IsEmpty)
         {
             Debug.Log("Deck is empty! Player cannot draw a card, but game continues.");
@@ -311,6 +303,36 @@ public class GameSystem : MonoBehaviour
         if (drawCardButton != null)
         {
             drawCardButton.gameObject.SetActive(true);
+            UpdateDrawCardButtonText();
+        }
+    }
+    
+    /// <summary>
+    /// Updates the draw card button text based on poison status
+    /// </summary>
+    private void UpdateDrawCardButtonText()
+    {
+        if (drawCardButton == null) return;
+        
+        TextMeshProUGUI buttonText = drawCardButton.GetComponentInChildren<TextMeshProUGUI>();
+        if (buttonText != null)
+        {
+            if (playerSkipNextDraw)
+            {
+                buttonText.text = "Skip (Poisoned)";
+            }
+            else
+            {
+                int remainingCards = cardDeck?.RemainingCards ?? 0;
+                if (remainingCards == 0)
+                {
+                    buttonText.text = "Deck Empty";
+                }
+                else
+                {
+                    buttonText.text = $"Draw Card ({remainingCards})";
+                }
+            }
         }
     }
     
@@ -339,10 +361,19 @@ public class GameSystem : MonoBehaviour
         // Disable the button
         DisableDrawCardButton();
         
-        // Player draws a card
-        DrawCardForPlayer();
+        // Check if player is poisoned
+        if (playerSkipNextDraw)
+        {
+            Debug.Log("Player clicks Skip button - skipping draw due to poison effect!");
+            playerSkipNextDraw = false; // Reset the effect
+        }
+        else
+        {
+            // Player draws a card
+            DrawCardForPlayer();
+        }
         
-        // Enemy draws a card immediately after player
+        // Enemy draws a card immediately after player (or after player skips)
         StartCoroutine(EnemyDrawAfterPlayer());
     }
     
@@ -552,6 +583,16 @@ public class GameSystem : MonoBehaviour
                 displayText += $"<b>Deck:</b> {remainingCards} cards";
             }
             
+            // Show poison status
+            if (playerSkipNextDraw)
+            {
+                displayText += "\n<b>Player Status:</b> <color=purple>Poisoned (will skip next draw)</color>";
+            }
+            if (enemySkipNextDraw)
+            {
+                displayText += "\n<b>Enemy Status:</b> <color=purple>Poisoned (will skip next draw)</color>";
+            }
+            
             
             // Add phase-specific instructions
             switch (currentPhase)
@@ -566,6 +607,10 @@ public class GameSystem : MonoBehaviour
                     if (remainingCards == 0)
                     {
                         displayText += "\n\n<i>Deck is empty - no cards to draw</i>";
+                    }
+                    else if (playerSkipNextDraw)
+                    {
+                        displayText += "\n\n<i>Click 'Skip' button (you are poisoned)</i>";
                     }
                     else
                     {
